@@ -1,0 +1,36 @@
+{
+  "name": "pocketcasts-api",
+  "version": "0.1.0",
+  "description": "Unofficial TypeScript client for the Pocket Casts API",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "RUN_INTEGRATION=true vitest run test/integration.test.ts",
+    "explore": "tsx scripts/explore-api.ts",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": ["pocketcasts", "pocket-casts", "podcast", "api"],
+  "license": "MIT",
+  "dependencies": {
+    "zod": "^3.24"
+  },
+  "devDependencies": {
+    "tsx": "^4.19",
+    "typescript": "^5.7",
+    "vitest": "^3.1"
+  }
+}
