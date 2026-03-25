@@ -5,12 +5,14 @@ import {
   EpisodeSchema,
   SearchResultSchema,
   ListeningStatsSchema,
+  CategorySchema,
   PLAYING_STATUS_TO_API,
   type Podcast,
   type Episode,
   type SearchResult,
   type ListeningStats,
   type PlayingStatus,
+  type Category,
 } from './types.js';
 import { z } from 'zod';
 
@@ -136,6 +138,26 @@ export class PocketCasts {
   async search(term: string): Promise<{ podcasts: SearchResult[] }> {
     const data = await this.postAuth<{ podcasts: unknown[] }>('/discover/search', { term });
     return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
+  }
+
+  async getTrending(): Promise<{ podcasts: SearchResult[] }> {
+    const data = await this.getPublic<{ podcasts: unknown[] }>('/trending.json');
+    return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
+  }
+
+  async getPopular(): Promise<{ podcasts: SearchResult[] }> {
+    const data = await this.getPublic<{ podcasts: unknown[] }>('/popular.json');
+    return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
+  }
+
+  async getFeatured(): Promise<{ podcasts: SearchResult[] }> {
+    const data = await this.getPublic<{ podcasts: unknown[] }>('/featured.json');
+    return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
+  }
+
+  async getCategories(): Promise<Category[]> {
+    const data = await this.getPublic<unknown[]>('/categories_v2.json');
+    return z.array(CategorySchema).parse(data);
   }
 
   async subscribe(podcastUuid: string): Promise<void> {

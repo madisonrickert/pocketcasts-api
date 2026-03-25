@@ -22,6 +22,7 @@ import episodesFixture from './fixtures/episodes.json';
 import statsFixture from './fixtures/stats.json';
 import searchFixture from './fixtures/search.json';
 import showNotesFixture from './fixtures/show-notes.json';
+import trendingFixture from './fixtures/trending.json';
 
 describe('PocketCastsError', () => {
   it('is an instance of Error', () => {
@@ -376,5 +377,40 @@ describe('write operations', () => {
     expect(body.playing_status).toBe(2);
     expect(body.uuid).toBe('ep-1');
     expect(body.podcast_uuid).toBe('pod-1');
+  });
+});
+
+describe('discovery operations', () => {
+  it('getTrending fetches from lists.pocketcasts.com without auth', async () => {
+    const fetch = mockFetch(trendingFixture);
+    const client = new PocketCasts({ fetch });
+    const result = await client.getTrending();
+    expect(result.podcasts).toHaveLength(1);
+    expect(result.podcasts[0].title).toBe('Trending Show');
+    expect(fetch.mock.calls[0][0]).toContain('lists.pocketcasts.com/trending.json');
+  });
+
+  it('getPopular fetches popular.json', async () => {
+    const fetch = mockFetch(trendingFixture);
+    const client = new PocketCasts({ fetch });
+    await client.getPopular();
+    expect(fetch.mock.calls[0][0]).toContain('/popular.json');
+  });
+
+  it('getFeatured fetches featured.json', async () => {
+    const fetch = mockFetch(trendingFixture);
+    const client = new PocketCasts({ fetch });
+    await client.getFeatured();
+    expect(fetch.mock.calls[0][0]).toContain('/featured.json');
+  });
+
+  it('getCategories fetches categories_v2.json', async () => {
+    const categoriesFixture = [{ name: 'Technology', id: 1 }, { name: 'Science', id: 2 }];
+    const fetch = mockFetch(categoriesFixture);
+    const client = new PocketCasts({ fetch });
+    const result = await client.getCategories();
+    expect(result).toHaveLength(2);
+    expect(result[0].name).toBe('Technology');
+    expect(fetch.mock.calls[0][0]).toContain('/categories_v2.json');
   });
 });

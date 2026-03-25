@@ -1,0 +1,10 @@
+{
+  "podcasts": [
+    {
+      "uuid": "pod-t1",
+      "title": "Trending Show",
+      "author": "Someone",
+      "description": "A trending podcast"
+    }
+  ]
+}
