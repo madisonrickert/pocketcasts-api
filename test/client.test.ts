@@ -17,6 +17,11 @@ import {
   type Episode,
   type PlayingStatus,
 } from '../src/types.js';
+import subscriptionsFixture from './fixtures/subscriptions.json';
+import episodesFixture from './fixtures/episodes.json';
+import statsFixture from './fixtures/stats.json';
+import searchFixture from './fixtures/search.json';
+import showNotesFixture from './fixtures/show-notes.json';
 
 describe('PocketCastsError', () => {
   it('is an instance of Error', () => {
@@ -192,5 +197,107 @@ describe('PocketCasts client', () => {
       const client = new PocketCasts({ fetch: mockFetch({}) });
       await expect(client.getSubscriptions()).rejects.toThrow(PocketCastsAuthError);
     });
+  });
+});
+
+function authenticatedClient(responseFixture: object, status = 200) {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({
+      ok: true, status: 200,
+      json: () => Promise.resolve(loginSuccess),
+      text: () => Promise.resolve(JSON.stringify(loginSuccess)),
+    })
+    .mockResolvedValueOnce({
+      ok: status >= 200 && status < 300, status,
+      json: () => Promise.resolve(responseFixture),
+      text: () => Promise.resolve(JSON.stringify(responseFixture)),
+    });
+  return { fetch, client: new PocketCasts({ fetch }) };
+}
+
+describe('read operations', () => {
+  it('getSubscriptions returns parsed podcasts', async () => {
+    const { client, fetch } = authenticatedClient(subscriptionsFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getSubscriptions();
+    expect(result.podcasts).toHaveLength(1);
+    expect(result.podcasts[0].uuid).toBe('pod-1');
+    expect(fetch.mock.calls[1][0]).toContain('/user/podcast/list');
+  });
+
+  it('getNewReleases returns parsed episodes', async () => {
+    const { client } = authenticatedClient(episodesFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getNewReleases();
+    expect(result.episodes).toHaveLength(1);
+    expect(result.episodes[0].podcastUuid).toBe('pod-1');
+    expect(result.episodes[0].playingStatus).toBe('playing');
+  });
+
+  it('getInProgress returns parsed episodes', async () => {
+    const { client } = authenticatedClient(episodesFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getInProgress();
+    expect(result.episodes).toHaveLength(1);
+  });
+
+  it('getStarred returns parsed episodes', async () => {
+    const { client } = authenticatedClient(episodesFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getStarred();
+    expect(result.episodes).toHaveLength(1);
+  });
+
+  it('getHistory returns parsed episodes', async () => {
+    const { client } = authenticatedClient(episodesFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getHistory();
+    expect(result.episodes).toHaveLength(1);
+  });
+
+  it('getStats returns parsed stats', async () => {
+    const { client } = authenticatedClient(statsFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getStats();
+    expect(result.timeListened).toBe(50000);
+    expect(result.totalPodcasts).toBe(15);
+  });
+
+  it('search returns parsed results', async () => {
+    const { client, fetch } = authenticatedClient(searchFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.search('science');
+    expect(result.podcasts).toHaveLength(1);
+    expect(result.podcasts[0].title).toBe('Science Weekly');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body.term).toBe('science');
+  });
+
+  it('getEpisodeNotes returns show notes string', async () => {
+    const { client, fetch } = authenticatedClient(showNotesFixture);
+    await client.login('a@b.com', 'p');
+    const result = await client.getEpisodeNotes('ep-1');
+    expect(result).toContain('show notes for episode 1');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body.uuid).toBe('ep-1');
+  });
+
+  it('getPodcast returns a parsed podcast', async () => {
+    const { client, fetch } = authenticatedClient(subscriptionsFixture.podcasts[0]);
+    await client.login('a@b.com', 'p');
+    const result = await client.getPodcast('pod-1');
+    expect(result.uuid).toBe('pod-1');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body.uuid).toBe('pod-1');
+  });
+
+  it('getEpisode returns a parsed episode', async () => {
+    const { client, fetch } = authenticatedClient(episodesFixture.episodes[0]);
+    await client.login('a@b.com', 'p');
+    const result = await client.getEpisode('ep-1');
+    expect(result.uuid).toBe('ep-1');
+    expect(result.playingStatus).toBe('playing');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body.uuid).toBe('ep-1');
   });
 });

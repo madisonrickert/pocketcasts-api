@@ -1,5 +1,16 @@
 import { PocketCastsAuthError, PocketCastsAPIError } from './errors.js';
-import { LoginResponseSchema } from './types.js';
+import {
+  LoginResponseSchema,
+  PodcastSchema,
+  EpisodeSchema,
+  SearchResultSchema,
+  ListeningStatsSchema,
+  type Podcast,
+  type Episode,
+  type SearchResult,
+  type ListeningStats,
+} from './types.js';
+import { z } from 'zod';
 
 const API_BASE = 'https://api.pocketcasts.com';
 const LISTS_BASE = 'https://lists.pocketcasts.com';
@@ -75,8 +86,53 @@ export class PocketCasts {
     return (await res.json()) as T;
   }
 
-  // Placeholder — will be implemented in Task 5
-  async getSubscriptions() {
-    return this.postAuth<{ podcasts: unknown[] }>('/user/podcast/list');
+  async getSubscriptions(): Promise<{ podcasts: Podcast[] }> {
+    const data = await this.postAuth<{ podcasts: unknown[] }>('/user/podcast/list');
+    return { podcasts: z.array(PodcastSchema).parse(data.podcasts) };
+  }
+
+  async getNewReleases(): Promise<{ episodes: Episode[] }> {
+    const data = await this.postAuth<{ episodes: unknown[] }>('/user/new_releases');
+    return { episodes: z.array(EpisodeSchema).parse(data.episodes) };
+  }
+
+  async getInProgress(): Promise<{ episodes: Episode[] }> {
+    const data = await this.postAuth<{ episodes: unknown[] }>('/user/in_progress');
+    return { episodes: z.array(EpisodeSchema).parse(data.episodes) };
+  }
+
+  async getStarred(): Promise<{ episodes: Episode[] }> {
+    const data = await this.postAuth<{ episodes: unknown[] }>('/user/starred');
+    return { episodes: z.array(EpisodeSchema).parse(data.episodes) };
+  }
+
+  async getHistory(): Promise<{ episodes: Episode[] }> {
+    const data = await this.postAuth<{ episodes: unknown[] }>('/user/history');
+    return { episodes: z.array(EpisodeSchema).parse(data.episodes) };
+  }
+
+  async getStats(): Promise<ListeningStats> {
+    const data = await this.postAuth<unknown>('/user/stats/summary');
+    return ListeningStatsSchema.parse(data);
+  }
+
+  async getPodcast(uuid: string): Promise<Podcast> {
+    const data = await this.postAuth<unknown>('/podcasts/podcast', { uuid });
+    return PodcastSchema.parse(data);
+  }
+
+  async getEpisode(uuid: string): Promise<Episode> {
+    const data = await this.postAuth<unknown>('/episodes/episode', { uuid });
+    return EpisodeSchema.parse(data);
+  }
+
+  async getEpisodeNotes(uuid: string): Promise<string> {
+    const data = await this.postAuth<{ show_notes: string }>('/episodes/show_notes', { uuid });
+    return data.show_notes;
+  }
+
+  async search(term: string): Promise<{ podcasts: SearchResult[] }> {
+    const data = await this.postAuth<{ podcasts: unknown[] }>('/discover/search', { term });
+    return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
   }
 }

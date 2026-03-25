@@ -1,0 +1,10 @@
+{
+  "podcasts": [
+    {
+      "uuid": "pod-2",
+      "title": "Science Weekly",
+      "author": "John Smith",
+      "description": "Science news"
+    }
+  ]
+}

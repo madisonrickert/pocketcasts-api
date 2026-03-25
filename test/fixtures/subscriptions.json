@@ -1,0 +1,11 @@
+{
+  "podcasts": [
+    {
+      "uuid": "pod-1",
+      "title": "Tech Talk",
+      "author": "Jane Doe",
+      "description": "A tech podcast",
+      "url": "https://example.com/feed"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "episodes": [
+    {
+      "uuid": "ep-1",
+      "title": "Episode 1",
+      "url": "https://example.com/ep1.mp3",
+      "podcast_uuid": "pod-1",
+      "duration": 3600,
+      "published_at": "2025-01-15T10:00:00Z",
+      "playing_status": 2,
+      "played_up_to": 1200,
+      "starred": false,
+      "is_deleted": false,
+      "is_video": false
+    }
+  ]
+}
