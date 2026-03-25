@@ -5,10 +5,12 @@ import {
   EpisodeSchema,
   SearchResultSchema,
   ListeningStatsSchema,
+  PLAYING_STATUS_TO_API,
   type Podcast,
   type Episode,
   type SearchResult,
   type ListeningStats,
+  type PlayingStatus,
 } from './types.js';
 import { z } from 'zod';
 
@@ -134,5 +136,56 @@ export class PocketCasts {
   async search(term: string): Promise<{ podcasts: SearchResult[] }> {
     const data = await this.postAuth<{ podcasts: unknown[] }>('/discover/search', { term });
     return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
+  }
+
+  async subscribe(podcastUuid: string): Promise<void> {
+    await this.postAuth('/podcasts/subscribe', { uuid: podcastUuid });
+  }
+
+  async unsubscribe(podcastUuid: string): Promise<void> {
+    await this.postAuth('/podcasts/unsubscribe', { uuid: podcastUuid });
+  }
+
+  async starEpisode(podcastUuid: string, episodeUuid: string): Promise<void> {
+    await this.postAuth('/episodes/update_episode_star', {
+      uuid: episodeUuid,
+      podcast_uuid: podcastUuid,
+      starred: 1,
+    });
+  }
+
+  async unstarEpisode(podcastUuid: string, episodeUuid: string): Promise<void> {
+    await this.postAuth('/episodes/update_episode_star', {
+      uuid: episodeUuid,
+      podcast_uuid: podcastUuid,
+      starred: 0,
+    });
+  }
+
+  async updatePlayingStatus(
+    podcastUuid: string,
+    episodeUuid: string,
+    status: PlayingStatus,
+  ): Promise<void> {
+    await this.postAuth('/episodes/update_episode_position', {
+      uuid: episodeUuid,
+      podcast_uuid: podcastUuid,
+      playing_status: PLAYING_STATUS_TO_API[status],
+    });
+  }
+
+  async updatePlaybackPosition(
+    podcastUuid: string,
+    episodeUuid: string,
+    position: number,
+    duration: number,
+  ): Promise<void> {
+    await this.postAuth('/episodes/update_episode_position', {
+      uuid: episodeUuid,
+      podcast_uuid: podcastUuid,
+      playing_status: PLAYING_STATUS_TO_API.playing,
+      played_up_to: position,
+      duration,
+    });
   }
 }

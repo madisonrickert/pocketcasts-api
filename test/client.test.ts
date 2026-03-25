@@ -301,3 +301,80 @@ describe('read operations', () => {
     expect(body.uuid).toBe('ep-1');
   });
 });
+
+function authenticatedClientMulti(responses: Array<{ body: object; status?: number }>) {
+  const fetch = vi.fn();
+  // First call is always login
+  fetch.mockResolvedValueOnce({
+    ok: true, status: 200,
+    json: () => Promise.resolve(loginSuccess),
+    text: () => Promise.resolve(JSON.stringify(loginSuccess)),
+  });
+  for (const r of responses) {
+    const status = r.status ?? 200;
+    fetch.mockResolvedValueOnce({
+      ok: status >= 200 && status < 300, status,
+      json: () => Promise.resolve(r.body),
+      text: () => Promise.resolve(JSON.stringify(r.body)),
+    });
+  }
+  return { fetch, client: new PocketCasts({ fetch }) };
+}
+
+describe('write operations', () => {
+  it('subscribe sends correct request', async () => {
+    const { client, fetch } = authenticatedClientMulti([{ body: {} }]);
+    await client.login('a@b.com', 'p');
+    await client.subscribe('pod-1');
+    const [url, opts] = fetch.mock.calls[1];
+    expect(url).toContain('/podcasts/subscribe');
+    expect(JSON.parse(opts.body).uuid).toBe('pod-1');
+  });
+
+  it('unsubscribe sends correct request', async () => {
+    const { client, fetch } = authenticatedClientMulti([{ body: {} }]);
+    await client.login('a@b.com', 'p');
+    await client.unsubscribe('pod-1');
+    const [url, opts] = fetch.mock.calls[1];
+    expect(url).toContain('/podcasts/unsubscribe');
+    expect(JSON.parse(opts.body).uuid).toBe('pod-1');
+  });
+
+  it('starEpisode sends starred=1', async () => {
+    const { client, fetch } = authenticatedClientMulti([{ body: {} }]);
+    await client.login('a@b.com', 'p');
+    await client.starEpisode('pod-1', 'ep-1');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body).toEqual({ uuid: 'ep-1', podcast_uuid: 'pod-1', starred: 1 });
+  });
+
+  it('unstarEpisode sends starred=0', async () => {
+    const { client, fetch } = authenticatedClientMulti([{ body: {} }]);
+    await client.login('a@b.com', 'p');
+    await client.unstarEpisode('pod-1', 'ep-1');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body).toEqual({ uuid: 'ep-1', podcast_uuid: 'pod-1', starred: 0 });
+  });
+
+  it('updatePlayingStatus maps string to numeric value', async () => {
+    const { client, fetch } = authenticatedClientMulti([{ body: {} }]);
+    await client.login('a@b.com', 'p');
+    await client.updatePlayingStatus('pod-1', 'ep-1', 'played');
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body.playing_status).toBe(3);
+    expect(body.uuid).toBe('ep-1');
+    expect(body.podcast_uuid).toBe('pod-1');
+  });
+
+  it('updatePlaybackPosition sends position and duration', async () => {
+    const { client, fetch } = authenticatedClientMulti([{ body: {} }]);
+    await client.login('a@b.com', 'p');
+    await client.updatePlaybackPosition('pod-1', 'ep-1', 1234, 3600);
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(body.played_up_to).toBe(1234);
+    expect(body.duration).toBe(3600);
+    expect(body.playing_status).toBe(2);
+    expect(body.uuid).toBe('ep-1');
+    expect(body.podcast_uuid).toBe('pod-1');
+  });
+});
