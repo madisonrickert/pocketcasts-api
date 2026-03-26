@@ -108,13 +108,30 @@ async function explore() {
     const testPodcast = subs.podcasts[0];
     console.log(`Using podcast: ${testPodcast.title} (${testPodcast.uuid})\n`);
 
+    // Find an unstarred episode to use for star/unstar round-trip
+    const history = await client.getHistory();
+    const unstarredEpisode = history.episodes.find((ep) => !ep.starred);
+
     const writeEndpoints = [
-      { name: 'subscribe', fn: () => client.subscribe(testPodcast.uuid) },
-      { name: 'unsubscribe (then re-subscribe)', fn: async () => {
+      { name: 'subscribe (no-op, already subscribed)', fn: () => client.subscribe(testPodcast.uuid) },
+      { name: 'unsubscribe then re-subscribe', fn: async () => {
         await client.unsubscribe(testPodcast.uuid);
         await client.subscribe(testPodcast.uuid);
       }},
     ];
+
+    if (unstarredEpisode) {
+      console.log(`Using episode for star test: "${unstarredEpisode.title}" (${unstarredEpisode.uuid}) from podcast ${unstarredEpisode.podcastUuid}\n`);
+      writeEndpoints.push(
+        { name: 'starEpisode then unstarEpisode', fn: async () => {
+          await client.starEpisode(unstarredEpisode.podcastUuid, unstarredEpisode.uuid);
+          console.log('  starred, now unstarring...');
+          await client.unstarEpisode(unstarredEpisode.podcastUuid, unstarredEpisode.uuid);
+        }},
+      );
+    } else {
+      console.log('No unstarred episodes found in history, skipping star test\n');
+    }
 
     for (const { name, fn } of writeEndpoints) {
       console.log(`--- ${name} ---`);
