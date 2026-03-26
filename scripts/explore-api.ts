@@ -102,19 +102,25 @@ async function explore() {
   const testEpisodeUuid = 'a440a33e-c2f4-41e5-9a9c-e0a4fdd3e594';
 
   const writeProbePaths = [
-    // Subscribe variations
-    { path: '/podcasts/subscribe', body: { uuid: testPodcastUuid } },
+    // Subscribe — /user/podcast/subscribe WORKS (returned 200)
     { path: '/user/podcast/subscribe', body: { uuid: testPodcastUuid } },
-    { path: '/subscription/subscribe', body: { uuid: testPodcastUuid } },
-    // Star variations
-    { path: '/episodes/update_episode_star', body: { uuid: testEpisodeUuid, podcast_uuid: testPodcastUuid, starred: 1 } },
+    { path: '/user/podcast/unsubscribe', body: { uuid: testPodcastUuid } },
+    // Star — try /user/ prefix pattern
     { path: '/user/starred/update', body: { uuid: testEpisodeUuid, starred: true } },
-    { path: '/episodes/star', body: { uuid: testEpisodeUuid } },
-    { path: '/syncs/update_episode', body: { uuid: testEpisodeUuid, starred: 1 } },
-    // Playing status variations
-    { path: '/episodes/update_episode_position', body: { uuid: testEpisodeUuid, podcast_uuid: testPodcastUuid, playing_status: 2 } },
+    { path: '/user/episode/star', body: { uuid: testEpisodeUuid } },
+    { path: '/user/star', body: { uuid: testEpisodeUuid } },
+    { path: '/user/episode/starred', body: { uuid: testEpisodeUuid, starred: 1 } },
+    { path: '/user/update_episode_star', body: { uuid: testEpisodeUuid, starred: 1 } },
+    // Playing status — try /user/ prefix pattern
+    { path: '/user/episode/update_position', body: { uuid: testEpisodeUuid, playing_status: 2 } },
     { path: '/user/play_status', body: { uuid: testEpisodeUuid, status: 2 } },
-    { path: '/syncs/play_status', body: { uuid: testEpisodeUuid, status: 2 } },
+    { path: '/user/episode/position', body: { uuid: testEpisodeUuid, played_up_to: 100 } },
+    { path: '/user/update_episode', body: { uuid: testEpisodeUuid, playing_status: 2 } },
+    { path: '/user/episode/update', body: { uuid: testEpisodeUuid, playing_status: 2 } },
+    // Sync-based approach
+    { path: '/sync/update_episode', body: { uuid: testEpisodeUuid, starred: 1 } },
+    { path: '/sync/episode', body: { uuid: testEpisodeUuid, starred: 1 } },
+    { path: '/user/sync/update', body: { uuid: testEpisodeUuid, starred: 1 } },
   ];
 
   for (const { path, body } of writeProbePaths) {
