@@ -81,14 +81,18 @@ async function explore() {
   // but authenticated api.pocketcasts.com versions may exist
   console.log('=== CATEGORY ENDPOINT DISCOVERY ===\n');
   const categoryPaths = [
-    'https://api.pocketcasts.com/discover/categories',
-    'https://api.pocketcasts.com/categories',
-    'https://api.pocketcasts.com/categories/list',
-    'https://api.pocketcasts.com/discover/categories_v2',
+    '/discover/categories',
+    '/categories',
+    '/categories/list',
+    '/discover/categories_v2',
+    '/content/categories',
   ];
-  for (const url of categoryPaths) {
+  for (const path of categoryPaths) {
+    const url = `https://api.pocketcasts.com${path}`;
     console.log(`--- POST ${url} ---`);
     await probeEndpoint(url, { method: 'POST', headers: authHeaders, body: '{}' });
+    console.log(`--- GET ${url} ---`);
+    await probeEndpoint(url, { headers: authHeaders });
     console.log();
   }
 

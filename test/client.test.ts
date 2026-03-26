@@ -58,9 +58,18 @@ describe('PlayingStatusSchema', () => {
     expect(PlayingStatusSchema.parse(3)).toBe('played');
   });
 
-  it('rejects unknown values', () => {
-    expect(() => PlayingStatusSchema.parse(1)).toThrow();
-    expect(() => PlayingStatusSchema.parse(99)).toThrow();
+  it('accepts value 1 as unplayed', () => {
+    expect(PlayingStatusSchema.parse(1)).toBe('unplayed');
+  });
+
+  it('accepts string values from the API', () => {
+    expect(PlayingStatusSchema.parse('unplayed')).toBe('unplayed');
+    expect(PlayingStatusSchema.parse('playing')).toBe('playing');
+    expect(PlayingStatusSchema.parse('played')).toBe('played');
+  });
+
+  it('defaults unknown numeric values to unplayed', () => {
+    expect(PlayingStatusSchema.parse(99)).toBe('unplayed');
   });
 });
 

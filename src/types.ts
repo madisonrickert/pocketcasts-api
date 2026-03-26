@@ -1,16 +1,24 @@
 import { z } from 'zod';
 
 // --- Playing Status ---
+// The API returns playing status as either:
+//   - a number: 0=unplayed, 1=not played (same as unplayed), 2=playing, 3=played
+//   - a string: "unplayed", "playing", "played"
 
-const PLAYING_STATUS_MAP = { 0: 'unplayed', 2: 'playing', 3: 'played' } as const;
-type PlayingStatusValue = keyof typeof PLAYING_STATUS_MAP;
+const PLAYING_STATUS_NUM_MAP: Record<number, PlayingStatus> = {
+  0: 'unplayed',
+  1: 'unplayed', // value 1 appears in the wild, treat as unplayed
+  2: 'playing',
+  3: 'played',
+};
+
+const PLAYING_STATUS_STRINGS = ['unplayed', 'playing', 'played'] as const;
 
 export const PlayingStatusSchema = z
-  .number()
-  .refine((n): n is PlayingStatusValue => n in PLAYING_STATUS_MAP, {
-    message: 'Invalid playing status',
-  })
-  .transform((n) => PLAYING_STATUS_MAP[n as PlayingStatusValue]);
+  .union([
+    z.number().transform((n) => PLAYING_STATUS_NUM_MAP[n] ?? 'unplayed'),
+    z.enum(PLAYING_STATUS_STRINGS),
+  ]);
 
 export type PlayingStatus = 'unplayed' | 'playing' | 'played';
 
@@ -112,40 +120,42 @@ export const SearchResultSchema = z
 export type SearchResult = z.output<typeof SearchResultSchema>;
 
 // --- Listening Stats ---
-// Real API returns camelCase. Accept both for flexibility.
+// Real API returns camelCase with some values as strings (not numbers).
+
+const numOrStr = z.union([z.number(), z.string().transform((s) => parseFloat(s) || 0)]).default(0);
 
 export const ListeningStatsSchema = z
   .object({
     // camelCase (real API)
-    timeSilenceRemoval: z.number().optional(),
-    timeListened: z.number().optional(),
-    timeSkipping: z.number().optional(),
-    timeIntroSkipping: z.number().optional(),
-    timeVariableSpeed: z.number().optional(),
-    totalPodcasts: z.number().optional(),
-    totalEpisodes: z.number().optional(),
+    timeSilenceRemoval: numOrStr,
+    timeListened: numOrStr,
+    timeSkipping: numOrStr,
+    timeIntroSkipping: numOrStr,
+    timeVariableSpeed: numOrStr,
+    totalPodcasts: numOrStr,
+    totalEpisodes: numOrStr,
     timesStartedAt: z.string().optional(),
     startedAt: z.string().optional(),
     // snake_case fallback
-    time_silence_removal: z.number().optional(),
-    time_listened: z.number().optional(),
-    time_skipping: z.number().optional(),
-    time_intro_skipping: z.number().optional(),
-    time_variable_speed: z.number().optional(),
-    total_podcasts: z.number().optional(),
-    total_episodes: z.number().optional(),
+    time_silence_removal: numOrStr,
+    time_listened: numOrStr,
+    time_skipping: numOrStr,
+    time_intro_skipping: numOrStr,
+    time_variable_speed: numOrStr,
+    total_podcasts: numOrStr,
+    total_episodes: numOrStr,
     started_at: z.string().optional(),
   })
   .passthrough()
   .transform((s) => ({
     ...s,
-    timeSilenceRemoval: s.timeSilenceRemoval ?? s.time_silence_removal ?? 0,
-    timeListened: s.timeListened ?? s.time_listened ?? 0,
-    timeSkipping: s.timeSkipping ?? s.time_skipping ?? 0,
-    timeIntroSkipping: s.timeIntroSkipping ?? s.time_intro_skipping ?? 0,
-    timeVariableSpeed: s.timeVariableSpeed ?? s.time_variable_speed ?? 0,
-    totalPodcasts: s.totalPodcasts ?? s.total_podcasts ?? 0,
-    totalEpisodes: s.totalEpisodes ?? s.total_episodes ?? 0,
+    timeSilenceRemoval: s.timeSilenceRemoval || s.time_silence_removal || 0,
+    timeListened: s.timeListened || s.time_listened || 0,
+    timeSkipping: s.timeSkipping || s.time_skipping || 0,
+    timeIntroSkipping: s.timeIntroSkipping || s.time_intro_skipping || 0,
+    timeVariableSpeed: s.timeVariableSpeed || s.time_variable_speed || 0,
+    totalPodcasts: s.totalPodcasts || s.total_podcasts || 0,
+    totalEpisodes: s.totalEpisodes || s.total_episodes || 0,
     startedAt: s.timesStartedAt ?? s.startedAt ?? s.started_at ?? '',
   }));
 
