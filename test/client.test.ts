@@ -357,7 +357,7 @@ describe('write operations', () => {
     const [url] = fetch.mock.calls[1];
     const body = JSON.parse(fetch.mock.calls[1][1].body);
     expect(url).toContain('/sync/update_episode');
-    expect(body).toEqual({ uuid: 'ep-1', podcast: 'pod-1', star: 1 });
+    expect(body).toEqual({ uuid: 'ep-1', podcast: 'pod-1', star: 1, status: 1 });
   });
 
   it('unstarEpisode sends star=0 via sync endpoint', async () => {
@@ -365,7 +365,7 @@ describe('write operations', () => {
     await client.login('a@b.com', 'p');
     await client.unstarEpisode('pod-1', 'ep-1');
     const body = JSON.parse(fetch.mock.calls[1][1].body);
-    expect(body).toEqual({ uuid: 'ep-1', podcast: 'pod-1', star: 0 });
+    expect(body).toEqual({ uuid: 'ep-1', podcast: 'pod-1', star: 0, status: 1 });
   });
 
   it('updatePlayingStatus maps string to 1-based status', async () => {

@@ -166,10 +166,12 @@ export class PocketCasts {
   // Status values: 1=unplayed, 2=playing, 3=played, 4=? (validation says 1..4)
 
   async starEpisode(podcastUuid: string, episodeUuid: string): Promise<void> {
+    // /sync/update_episode requires status or position alongside star
     await this.postAuth('/sync/update_episode', {
       uuid: episodeUuid,
       podcast: podcastUuid,
       star: 1,
+      status: 1, // required by validation, 1=unplayed (preserves current state)
     });
   }
 
@@ -178,6 +180,7 @@ export class PocketCasts {
       uuid: episodeUuid,
       podcast: podcastUuid,
       star: 0,
+      status: 1,
     });
   }
 
