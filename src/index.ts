@@ -9,7 +9,6 @@ export type {
   Episode,
   SearchResult,
   ListeningStats,
-  Category,
   PlayingStatus,
 } from './types.js';
 export { PLAYING_STATUS_TO_API } from './types.js';

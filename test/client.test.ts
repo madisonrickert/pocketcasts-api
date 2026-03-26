@@ -404,13 +404,4 @@ describe('discovery operations', () => {
     expect(fetch.mock.calls[0][0]).toContain('/featured.json');
   });
 
-  it('getCategories fetches categories_v2.json', async () => {
-    const categoriesFixture = [{ name: 'Technology', id: 1 }, { name: 'Science', id: 2 }];
-    const fetch = mockFetch(categoriesFixture);
-    const client = new PocketCasts({ fetch });
-    const result = await client.getCategories();
-    expect(result).toHaveLength(2);
-    expect(result[0].name).toBe('Technology');
-    expect(fetch.mock.calls[0][0]).toContain('/categories_v2.json');
-  });
 });

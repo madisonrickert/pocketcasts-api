@@ -46,35 +46,49 @@ export const PodcastSchema = z
 export type Podcast = z.output<typeof PodcastSchema>;
 
 // --- Episode ---
+// The real API returns camelCase fields (podcastUuid, playingStatus, etc.)
+// We accept both camelCase and snake_case for flexibility.
+
+const boolOrNum = z.union([z.boolean(), z.number().transform((n) => n === 1)]).default(false);
+const stringOrNum = z.union([z.number(), z.string().transform((s) => parseInt(s, 10) || 0)]).optional();
 
 export const EpisodeSchema = z
   .object({
     uuid: z.string(),
     title: z.string(),
     url: z.string().default(''),
-    podcast_uuid: z.string(),
+    // Accept both camelCase (real API) and snake_case
+    podcastUuid: z.string().optional(),
+    podcast_uuid: z.string().optional(),
+    podcastTitle: z.string().optional(),
     podcast_title: z.string().optional(),
     duration: z.number().default(0),
-    published_at: z.string().default(''),
+    publishedAt: z.string().optional(),
+    published_at: z.string().optional(),
+    fileType: z.string().optional(),
     file_type: z.string().optional(),
-    size: z.number().optional(),
-    playing_status: PlayingStatusSchema,
-    played_up_to: z.number().default(0),
-    starred: z.union([z.boolean(), z.number().transform((n) => n === 1)]).default(false),
-    is_deleted: z.union([z.boolean(), z.number().transform((n) => n === 1)]).default(false),
-    is_video: z.union([z.boolean(), z.number().transform((n) => n === 1)]).default(false),
+    size: stringOrNum,
+    playingStatus: PlayingStatusSchema.optional(),
+    playing_status: PlayingStatusSchema.optional(),
+    playedUpTo: z.number().optional(),
+    played_up_to: z.number().optional(),
+    starred: boolOrNum,
+    isDeleted: boolOrNum,
+    is_deleted: boolOrNum,
+    isVideo: boolOrNum,
+    is_video: boolOrNum,
   })
   .passthrough()
-  .transform(({ podcast_uuid, podcast_title, published_at, file_type, playing_status, played_up_to, is_deleted, is_video, ...rest }) => ({
-    ...rest,
-    podcastUuid: podcast_uuid,
-    podcastTitle: podcast_title,
-    publishedAt: published_at,
-    fileType: file_type,
-    playingStatus: playing_status,
-    playedUpTo: played_up_to,
-    isDeleted: is_deleted,
-    isVideo: is_video,
+  .transform((e) => ({
+    ...e,
+    podcastUuid: e.podcastUuid ?? e.podcast_uuid ?? '',
+    podcastTitle: e.podcastTitle ?? e.podcast_title,
+    publishedAt: e.publishedAt ?? e.published_at ?? '',
+    fileType: e.fileType ?? e.file_type,
+    playingStatus: e.playingStatus ?? e.playing_status ?? ('unplayed' as const),
+    playedUpTo: e.playedUpTo ?? e.played_up_to ?? 0,
+    isDeleted: e.isDeleted || e.is_deleted || false,
+    isVideo: e.isVideo || e.is_video || false,
   }));
 
 export type Episode = z.output<typeof EpisodeSchema>;
@@ -98,29 +112,41 @@ export const SearchResultSchema = z
 export type SearchResult = z.output<typeof SearchResultSchema>;
 
 // --- Listening Stats ---
+// Real API returns camelCase. Accept both for flexibility.
 
 export const ListeningStatsSchema = z
   .object({
-    time_silence_removal: z.number().default(0),
-    time_listened: z.number().default(0),
-    time_skipping: z.number().default(0),
-    time_intro_skipping: z.number().default(0),
-    time_variable_speed: z.number().default(0),
-    total_podcasts: z.number().default(0),
-    total_episodes: z.number().default(0),
-    started_at: z.string().default(''),
+    // camelCase (real API)
+    timeSilenceRemoval: z.number().optional(),
+    timeListened: z.number().optional(),
+    timeSkipping: z.number().optional(),
+    timeIntroSkipping: z.number().optional(),
+    timeVariableSpeed: z.number().optional(),
+    totalPodcasts: z.number().optional(),
+    totalEpisodes: z.number().optional(),
+    timesStartedAt: z.string().optional(),
+    startedAt: z.string().optional(),
+    // snake_case fallback
+    time_silence_removal: z.number().optional(),
+    time_listened: z.number().optional(),
+    time_skipping: z.number().optional(),
+    time_intro_skipping: z.number().optional(),
+    time_variable_speed: z.number().optional(),
+    total_podcasts: z.number().optional(),
+    total_episodes: z.number().optional(),
+    started_at: z.string().optional(),
   })
   .passthrough()
   .transform((s) => ({
     ...s,
-    timeSilenceRemoval: s.time_silence_removal,
-    timeListened: s.time_listened,
-    timeSkipping: s.time_skipping,
-    timeIntroSkipping: s.time_intro_skipping,
-    timeVariableSpeed: s.time_variable_speed,
-    totalPodcasts: s.total_podcasts,
-    totalEpisodes: s.total_episodes,
-    startedAt: s.started_at,
+    timeSilenceRemoval: s.timeSilenceRemoval ?? s.time_silence_removal ?? 0,
+    timeListened: s.timeListened ?? s.time_listened ?? 0,
+    timeSkipping: s.timeSkipping ?? s.time_skipping ?? 0,
+    timeIntroSkipping: s.timeIntroSkipping ?? s.time_intro_skipping ?? 0,
+    timeVariableSpeed: s.timeVariableSpeed ?? s.time_variable_speed ?? 0,
+    totalPodcasts: s.totalPodcasts ?? s.total_podcasts ?? 0,
+    totalEpisodes: s.totalEpisodes ?? s.total_episodes ?? 0,
+    startedAt: s.timesStartedAt ?? s.startedAt ?? s.started_at ?? '',
   }));
 
 export type ListeningStats = z.output<typeof ListeningStatsSchema>;

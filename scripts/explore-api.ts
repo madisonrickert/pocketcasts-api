@@ -31,7 +31,7 @@ async function explore() {
     { name: 'getTrending', fn: () => client.getTrending() },
     { name: 'getPopular', fn: () => client.getPopular() },
     { name: 'getFeatured', fn: () => client.getFeatured() },
-    { name: 'getCategories', fn: () => client.getCategories() },
+    // getCategories removed — endpoint returns HTML, not JSON
   ];
 
   for (const { name, fn } of endpoints) {
