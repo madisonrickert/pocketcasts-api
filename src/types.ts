@@ -71,6 +71,7 @@ export const EpisodeSchema = z
     podcastTitle: z.string().optional(),
     podcast_title: z.string().optional(),
     duration: z.number().default(0),
+    published: z.string().optional(),
     publishedAt: z.string().optional(),
     published_at: z.string().optional(),
     fileType: z.string().optional(),
@@ -91,7 +92,7 @@ export const EpisodeSchema = z
     ...e,
     podcastUuid: e.podcastUuid ?? e.podcast_uuid ?? '',
     podcastTitle: e.podcastTitle ?? e.podcast_title,
-    publishedAt: e.publishedAt ?? e.published_at ?? '',
+    publishedAt: e.publishedAt || e.published_at || e.published || '',
     fileType: e.fileType ?? e.file_type,
     playingStatus: e.playingStatus ?? e.playing_status ?? ('unplayed' as const),
     playedUpTo: e.playedUpTo ?? e.played_up_to ?? 0,
@@ -160,17 +161,6 @@ export const ListeningStatsSchema = z
   }));
 
 export type ListeningStats = z.output<typeof ListeningStatsSchema>;
-
-// --- Category ---
-
-export const CategorySchema = z
-  .object({
-    name: z.string(),
-    id: z.number(),
-  })
-  .passthrough();
-
-export type Category = z.output<typeof CategorySchema>;
 
 // --- Login Response ---
 
