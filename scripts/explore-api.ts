@@ -96,6 +96,34 @@ async function explore() {
     console.log();
   }
 
+  // Probe write endpoint paths — the paths from the old Python client may not work
+  console.log('=== WRITE ENDPOINT DISCOVERY ===\n');
+  const testPodcastUuid = '011acde0-b8ca-0134-10a8-25324e2a541d'; // Courage & Clarity
+  const testEpisodeUuid = 'a440a33e-c2f4-41e5-9a9c-e0a4fdd3e594';
+
+  const writeProbePaths = [
+    // Subscribe variations
+    { path: '/podcasts/subscribe', body: { uuid: testPodcastUuid } },
+    { path: '/user/podcast/subscribe', body: { uuid: testPodcastUuid } },
+    { path: '/subscription/subscribe', body: { uuid: testPodcastUuid } },
+    // Star variations
+    { path: '/episodes/update_episode_star', body: { uuid: testEpisodeUuid, podcast_uuid: testPodcastUuid, starred: 1 } },
+    { path: '/user/starred/update', body: { uuid: testEpisodeUuid, starred: true } },
+    { path: '/episodes/star', body: { uuid: testEpisodeUuid } },
+    { path: '/syncs/update_episode', body: { uuid: testEpisodeUuid, starred: 1 } },
+    // Playing status variations
+    { path: '/episodes/update_episode_position', body: { uuid: testEpisodeUuid, podcast_uuid: testPodcastUuid, playing_status: 2 } },
+    { path: '/user/play_status', body: { uuid: testEpisodeUuid, status: 2 } },
+    { path: '/syncs/play_status', body: { uuid: testEpisodeUuid, status: 2 } },
+  ];
+
+  for (const { path, body } of writeProbePaths) {
+    const url = `https://api.pocketcasts.com${path}`;
+    console.log(`--- POST ${url} ---`);
+    await probeEndpoint(url, { method: 'POST', headers: authHeaders, body: JSON.stringify(body) });
+    console.log();
+  }
+
   // Write operations — only test if --write flag is passed
   if (process.argv.includes('--write')) {
     console.log('=== WRITE OPERATIONS (use a test podcast/episode) ===\n');
