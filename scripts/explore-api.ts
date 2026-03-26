@@ -8,17 +8,50 @@ if (!email || !password) {
   process.exit(1);
 }
 
+// Helper for probing raw endpoints outside the client
+async function probeEndpoint(url: string, options?: RequestInit): Promise<void> {
+  try {
+    const res = await fetch(url, options);
+    const contentType = res.headers.get('content-type') ?? 'unknown';
+    console.log(`  ${res.status} ${contentType}`);
+    if (contentType.includes('json')) {
+      const body = await res.json();
+      console.log(`  ${JSON.stringify(body, null, 2).slice(0, 1500)}`);
+    } else {
+      const text = await res.text();
+      console.log(`  (non-JSON) ${text.slice(0, 200)}`);
+    }
+  } catch (e: any) {
+    console.log(`  ERROR: ${e.message}`);
+  }
+}
+
 async function explore() {
   const client = new PocketCasts();
 
   console.log('--- Login ---');
+  let token: string;
   try {
     await client.login(email!, password!);
     console.log('Login successful\n');
+    // Extract token for raw probing (login response is stored privately,
+    // so we do a second login just to get the token)
+    const loginRes = await fetch('https://api.pocketcasts.com/user/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, scope: 'webplayer' }),
+    });
+    const loginData = await loginRes.json() as { token: string };
+    token = loginData.token;
   } catch (e) {
     console.error('Login failed:', e);
     process.exit(1);
   }
+
+  const authHeaders = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
 
   const endpoints = [
     { name: 'getSubscriptions', fn: () => client.getSubscriptions() },
@@ -31,7 +64,6 @@ async function explore() {
     { name: 'getTrending', fn: () => client.getTrending() },
     { name: 'getPopular', fn: () => client.getPopular() },
     { name: 'getFeatured', fn: () => client.getFeatured() },
-    // getCategories removed — endpoint returns HTML, not JSON
   ];
 
   for (const { name, fn } of endpoints) {
@@ -43,6 +75,21 @@ async function explore() {
     } catch (e: any) {
       console.error(`FAILED: ${e.message}\n`);
     }
+  }
+
+  // Probe category endpoints — the static lists.pocketcasts.com ones are dead,
+  // but authenticated api.pocketcasts.com versions may exist
+  console.log('=== CATEGORY ENDPOINT DISCOVERY ===\n');
+  const categoryPaths = [
+    'https://api.pocketcasts.com/discover/categories',
+    'https://api.pocketcasts.com/categories',
+    'https://api.pocketcasts.com/categories/list',
+    'https://api.pocketcasts.com/discover/categories_v2',
+  ];
+  for (const url of categoryPaths) {
+    console.log(`--- POST ${url} ---`);
+    await probeEndpoint(url, { method: 'POST', headers: authHeaders, body: '{}' });
+    console.log();
   }
 
   // Write operations — only test if --write flag is passed
