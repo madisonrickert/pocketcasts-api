@@ -154,26 +154,30 @@ export class PocketCasts {
   }
 
   async subscribe(podcastUuid: string): Promise<void> {
-    await this.postAuth('/podcasts/subscribe', { uuid: podcastUuid });
+    await this.postAuth('/user/podcast/subscribe', { uuid: podcastUuid });
   }
 
   async unsubscribe(podcastUuid: string): Promise<void> {
-    await this.postAuth('/podcasts/unsubscribe', { uuid: podcastUuid });
+    await this.postAuth('/user/podcast/unsubscribe', { uuid: podcastUuid });
   }
 
+  // Episode mutations use /sync/update_episode.
+  // The endpoint expects: uuid, podcast, and either status (1-4) or position/duration.
+  // Status values: 1=unplayed, 2=playing, 3=played, 4=? (validation says 1..4)
+
   async starEpisode(podcastUuid: string, episodeUuid: string): Promise<void> {
-    await this.postAuth('/episodes/update_episode_star', {
+    await this.postAuth('/sync/update_episode', {
       uuid: episodeUuid,
-      podcast_uuid: podcastUuid,
-      starred: 1,
+      podcast: podcastUuid,
+      star: 1,
     });
   }
 
   async unstarEpisode(podcastUuid: string, episodeUuid: string): Promise<void> {
-    await this.postAuth('/episodes/update_episode_star', {
+    await this.postAuth('/sync/update_episode', {
       uuid: episodeUuid,
-      podcast_uuid: podcastUuid,
-      starred: 0,
+      podcast: podcastUuid,
+      star: 0,
     });
   }
 
@@ -182,10 +186,16 @@ export class PocketCasts {
     episodeUuid: string,
     status: PlayingStatus,
   ): Promise<void> {
-    await this.postAuth('/episodes/update_episode_position', {
+    // The sync endpoint uses 1-based status: 1=unplayed, 2=playing, 3=played
+    const SYNC_STATUS_MAP: Record<PlayingStatus, number> = {
+      unplayed: 1,
+      playing: 2,
+      played: 3,
+    };
+    await this.postAuth('/sync/update_episode', {
       uuid: episodeUuid,
-      podcast_uuid: podcastUuid,
-      playing_status: PLAYING_STATUS_TO_API[status],
+      podcast: podcastUuid,
+      status: SYNC_STATUS_MAP[status],
     });
   }
 
@@ -195,11 +205,10 @@ export class PocketCasts {
     position: number,
     duration: number,
   ): Promise<void> {
-    await this.postAuth('/episodes/update_episode_position', {
+    await this.postAuth('/sync/update_episode', {
       uuid: episodeUuid,
-      podcast_uuid: podcastUuid,
-      playing_status: PLAYING_STATUS_TO_API.playing,
-      played_up_to: position,
+      podcast: podcastUuid,
+      position,
       duration,
     });
   }
