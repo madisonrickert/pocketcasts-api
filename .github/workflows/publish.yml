@@ -1,0 +1,29 @@
+name: Publish
+
+# Publishes to npm when you cut a GitHub Release.
+# Uses npm "trusted publishing" (OIDC): no NPM_TOKEN secret needed, and
+# provenance is attached automatically. One-time setup required on npmjs.com —
+# see the "Publishing" section of CONTRIBUTING / the repo README.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # required to mint the OIDC token for trusted publishing + provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm >= 11.5.1; ensure we have a current CLI.
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm test
+      - run: npm publish --provenance --access public

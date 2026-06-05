@@ -14,11 +14,10 @@ const PLAYING_STATUS_NUM_MAP: Record<number, PlayingStatus> = {
 
 const PLAYING_STATUS_STRINGS = ['unplayed', 'playing', 'played'] as const;
 
-export const PlayingStatusSchema = z
-  .union([
-    z.number().transform((n) => PLAYING_STATUS_NUM_MAP[n] ?? 'unplayed'),
-    z.enum(PLAYING_STATUS_STRINGS),
-  ]);
+export const PlayingStatusSchema = z.union([
+  z.number().transform((n) => PLAYING_STATUS_NUM_MAP[n] ?? 'unplayed'),
+  z.enum(PLAYING_STATUS_STRINGS),
+]);
 
 export type PlayingStatus = 'unplayed' | 'playing' | 'played';
 
@@ -56,8 +55,12 @@ export type Podcast = z.output<typeof PodcastSchema>;
 // The real API returns camelCase fields (podcastUuid, playingStatus, etc.)
 // We accept both camelCase and snake_case for flexibility.
 
-const boolOrNum = z.union([z.boolean(), z.number().transform((n) => n === 1)]).default(false);
-const stringOrNum = z.union([z.number(), z.string().transform((s) => parseInt(s, 10) || 0)]).optional();
+const boolOrNum = z
+  .union([z.boolean(), z.number().transform((n) => n === 1)])
+  .default(false);
+const stringOrNum = z
+  .union([z.number(), z.string().transform((s) => parseInt(s, 10) || 0)])
+  .optional();
 
 export const EpisodeSchema = z
   .looseObject({
@@ -120,7 +123,9 @@ export type SearchResult = z.output<typeof SearchResultSchema>;
 // --- Listening Stats ---
 // Real API returns camelCase with some values as strings (not numbers).
 
-const numOrStr = z.union([z.number(), z.string().transform((s) => parseFloat(s) || 0)]).default(0);
+const numOrStr = z
+  .union([z.number(), z.string().transform((s) => parseFloat(s) || 0)])
+  .default(0);
 
 export const ListeningStatsSchema = z
   .looseObject({

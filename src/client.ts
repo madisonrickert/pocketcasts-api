@@ -5,7 +5,6 @@ import {
   EpisodeSchema,
   SearchResultSchema,
   ListeningStatsSchema,
-  PLAYING_STATUS_TO_API,
   type Podcast,
   type Episode,
   type SearchResult,
@@ -40,9 +39,7 @@ export class PocketCasts {
 
     if (!res.ok) {
       const text = await res.text();
-      throw new PocketCastsAuthError(
-        `Login failed (${res.status}): ${text}`
-      );
+      throw new PocketCastsAuthError(`Login failed (${res.status}): ${text}`);
     }
 
     const data = LoginResponseSchema.parse(await res.json());
@@ -67,7 +64,7 @@ export class PocketCasts {
       const text = await res.text();
       throw new PocketCastsAPIError(
         `API error (${res.status}): ${text}`,
-        res.status
+        res.status,
       );
     }
 
@@ -81,7 +78,7 @@ export class PocketCasts {
       const text = await res.text();
       throw new PocketCastsAPIError(
         `API error (${res.status}): ${text}`,
-        res.status
+        res.status,
       );
     }
 
@@ -89,17 +86,23 @@ export class PocketCasts {
   }
 
   async getSubscriptions(): Promise<{ podcasts: Podcast[] }> {
-    const data = await this.postAuth<{ podcasts: unknown[] }>('/user/podcast/list');
+    const data = await this.postAuth<{ podcasts: unknown[] }>(
+      '/user/podcast/list',
+    );
     return { podcasts: z.array(PodcastSchema).parse(data.podcasts) };
   }
 
   async getNewReleases(): Promise<{ episodes: Episode[] }> {
-    const data = await this.postAuth<{ episodes: unknown[] }>('/user/new_releases');
+    const data = await this.postAuth<{ episodes: unknown[] }>(
+      '/user/new_releases',
+    );
     return { episodes: z.array(EpisodeSchema).parse(data.episodes) };
   }
 
   async getInProgress(): Promise<{ episodes: Episode[] }> {
-    const data = await this.postAuth<{ episodes: unknown[] }>('/user/in_progress');
+    const data = await this.postAuth<{ episodes: unknown[] }>(
+      '/user/in_progress',
+    );
     return { episodes: z.array(EpisodeSchema).parse(data.episodes) };
   }
 
@@ -129,17 +132,25 @@ export class PocketCasts {
   }
 
   async getEpisodeNotes(uuid: string): Promise<string> {
-    const data = await this.postAuth<{ show_notes: string }>('/episodes/show_notes', { uuid });
+    const data = await this.postAuth<{ show_notes: string }>(
+      '/episodes/show_notes',
+      { uuid },
+    );
     return data.show_notes;
   }
 
   async search(term: string): Promise<{ podcasts: SearchResult[] }> {
-    const data = await this.postAuth<{ podcasts: unknown[] }>('/discover/search', { term });
+    const data = await this.postAuth<{ podcasts: unknown[] }>(
+      '/discover/search',
+      { term },
+    );
     return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
   }
 
   async getTrending(): Promise<{ podcasts: SearchResult[] }> {
-    const data = await this.getPublic<{ podcasts: unknown[] }>('/trending.json');
+    const data = await this.getPublic<{ podcasts: unknown[] }>(
+      '/trending.json',
+    );
     return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
   }
 
@@ -149,7 +160,9 @@ export class PocketCasts {
   }
 
   async getFeatured(): Promise<{ podcasts: SearchResult[] }> {
-    const data = await this.getPublic<{ podcasts: unknown[] }>('/featured.json');
+    const data = await this.getPublic<{ podcasts: unknown[] }>(
+      '/featured.json',
+    );
     return { podcasts: z.array(SearchResultSchema).parse(data.podcasts) };
   }
 

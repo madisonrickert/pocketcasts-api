@@ -11,7 +11,11 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": false,
   "engines": {
     "node": ">=18.0.0"
   },
@@ -20,17 +24,36 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "RUN_INTEGRATION=true vitest run test/integration.test.ts",
-    "explore": "tsx scripts/explore-api.ts",
-    "lint": "tsc --noEmit"
+    "lint": "eslint . && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepublishOnly": "npm run build"
   },
-  "keywords": ["pocketcasts", "pocket-casts", "podcast", "api"],
+  "keywords": [
+    "pocketcasts",
+    "pocket-casts",
+    "podcast",
+    "api"
+  ],
   "license": "MIT",
+  "author": "Madison Rickert",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/madisonrickert/pocketcasts-api.git"
+  },
+  "bugs": {
+    "url": "https://github.com/madisonrickert/pocketcasts-api/issues"
+  },
+  "homepage": "https://github.com/madisonrickert/pocketcasts-api#readme",
   "dependencies": {
     "zod": "^4.4"
   },
   "devDependencies": {
-    "tsx": "^4.22",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.4.0",
+    "prettier": "^3.8.3",
     "typescript": "^6.0",
+    "typescript-eslint": "^8.60.0",
     "vitest": "^4.1"
   }
 }

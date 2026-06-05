@@ -10,12 +10,7 @@ import loginFailure from './fixtures/login-failure.json';
 import {
   PodcastSchema,
   EpisodeSchema,
-  SearchResultSchema,
-  ListeningStatsSchema,
   PlayingStatusSchema,
-  type Podcast,
-  type Episode,
-  type PlayingStatus,
 } from '../src/types.js';
 import subscriptionsFixture from './fixtures/subscriptions.json';
 import episodesFixture from './fixtures/episodes.json';
@@ -154,14 +149,15 @@ describe('PocketCasts client', () => {
       const fetch = mockFetch(loginFailure, 401);
       const client = new PocketCasts({ fetch });
       await expect(client.login('bad@example.com', 'wrong')).rejects.toThrow(
-        PocketCastsAuthError
+        PocketCastsAuthError,
       );
     });
   });
 
   describe('postAuth', () => {
     it('includes bearer token in requests', async () => {
-      const fetch = vi.fn()
+      const fetch = vi
+        .fn()
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
@@ -184,7 +180,8 @@ describe('PocketCasts client', () => {
     });
 
     it('throws PocketCastsAPIError on non-2xx response', async () => {
-      const fetch = vi.fn()
+      const fetch = vi
+        .fn()
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
@@ -200,25 +197,32 @@ describe('PocketCasts client', () => {
 
       const client = new PocketCasts({ fetch });
       await client.login('test@example.com', 'pass');
-      await expect(client.getSubscriptions()).rejects.toThrow(PocketCastsAPIError);
+      await expect(client.getSubscriptions()).rejects.toThrow(
+        PocketCastsAPIError,
+      );
     });
 
     it('throws PocketCastsAuthError if not logged in', async () => {
       const client = new PocketCasts({ fetch: mockFetch({}) });
-      await expect(client.getSubscriptions()).rejects.toThrow(PocketCastsAuthError);
+      await expect(client.getSubscriptions()).rejects.toThrow(
+        PocketCastsAuthError,
+      );
     });
   });
 });
 
 function authenticatedClient(responseFixture: object, status = 200) {
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({
-      ok: true, status: 200,
+      ok: true,
+      status: 200,
       json: () => Promise.resolve(loginSuccess),
       text: () => Promise.resolve(JSON.stringify(loginSuccess)),
     })
     .mockResolvedValueOnce({
-      ok: status >= 200 && status < 300, status,
+      ok: status >= 200 && status < 300,
+      status,
       json: () => Promise.resolve(responseFixture),
       text: () => Promise.resolve(JSON.stringify(responseFixture)),
     });
@@ -293,7 +297,9 @@ describe('read operations', () => {
   });
 
   it('getPodcast returns a parsed podcast', async () => {
-    const { client, fetch } = authenticatedClient(subscriptionsFixture.podcasts[0]);
+    const { client, fetch } = authenticatedClient(
+      subscriptionsFixture.podcasts[0],
+    );
     await client.login('a@b.com', 'p');
     const result = await client.getPodcast('pod-1');
     expect(result.uuid).toBe('pod-1');
@@ -312,18 +318,22 @@ describe('read operations', () => {
   });
 });
 
-function authenticatedClientMulti(responses: Array<{ body: object; status?: number }>) {
+function authenticatedClientMulti(
+  responses: Array<{ body: object; status?: number }>,
+) {
   const fetch = vi.fn();
   // First call is always login
   fetch.mockResolvedValueOnce({
-    ok: true, status: 200,
+    ok: true,
+    status: 200,
     json: () => Promise.resolve(loginSuccess),
     text: () => Promise.resolve(JSON.stringify(loginSuccess)),
   });
   for (const r of responses) {
     const status = r.status ?? 200;
     fetch.mockResolvedValueOnce({
-      ok: status >= 200 && status < 300, status,
+      ok: status >= 200 && status < 300,
+      status,
       json: () => Promise.resolve(r.body),
       text: () => Promise.resolve(JSON.stringify(r.body)),
     });
@@ -357,7 +367,12 @@ describe('write operations', () => {
     const [url] = fetch.mock.calls[1];
     const body = JSON.parse(fetch.mock.calls[1][1].body);
     expect(url).toContain('/sync/update_episode');
-    expect(body).toEqual({ uuid: 'ep-1', podcast: 'pod-1', star: 1, status: 1 });
+    expect(body).toEqual({
+      uuid: 'ep-1',
+      podcast: 'pod-1',
+      star: 1,
+      status: 1,
+    });
   });
 
   it('unstarEpisode sends star=0 via sync endpoint', async () => {
@@ -365,7 +380,12 @@ describe('write operations', () => {
     await client.login('a@b.com', 'p');
     await client.unstarEpisode('pod-1', 'ep-1');
     const body = JSON.parse(fetch.mock.calls[1][1].body);
-    expect(body).toEqual({ uuid: 'ep-1', podcast: 'pod-1', star: 0, status: 1 });
+    expect(body).toEqual({
+      uuid: 'ep-1',
+      podcast: 'pod-1',
+      star: 0,
+      status: 1,
+    });
   });
 
   it('updatePlayingStatus maps string to 1-based status', async () => {
@@ -397,7 +417,9 @@ describe('discovery operations', () => {
     const result = await client.getTrending();
     expect(result.podcasts).toHaveLength(1);
     expect(result.podcasts[0].title).toBe('Trending Show');
-    expect(fetch.mock.calls[0][0]).toContain('lists.pocketcasts.com/trending.json');
+    expect(fetch.mock.calls[0][0]).toContain(
+      'lists.pocketcasts.com/trending.json',
+    );
   });
 
   it('getPopular fetches popular.json', async () => {
@@ -413,5 +435,4 @@ describe('discovery operations', () => {
     await client.getFeatured();
     expect(fetch.mock.calls[0][0]).toContain('/featured.json');
   });
-
 });
