@@ -31,7 +31,7 @@ export const PLAYING_STATUS_TO_API: Record<PlayingStatus, number> = {
 // --- Podcast ---
 
 export const PodcastSchema = z
-  .object({
+  .looseObject({
     uuid: z.string(),
     title: z.string(),
     author: z.string(),
@@ -43,7 +43,6 @@ export const PodcastSchema = z
     media_type: z.string().optional(),
     sort_order: z.number().optional(),
   })
-  .passthrough()
   .transform(({ thumbnail_url, media_type, sort_order, ...rest }) => ({
     ...rest,
     thumbnailUrl: thumbnail_url,
@@ -61,7 +60,7 @@ const boolOrNum = z.union([z.boolean(), z.number().transform((n) => n === 1)]).d
 const stringOrNum = z.union([z.number(), z.string().transform((s) => parseInt(s, 10) || 0)]).optional();
 
 export const EpisodeSchema = z
-  .object({
+  .looseObject({
     uuid: z.string(),
     title: z.string(),
     url: z.string().default(''),
@@ -87,7 +86,6 @@ export const EpisodeSchema = z
     isVideo: boolOrNum,
     is_video: boolOrNum,
   })
-  .passthrough()
   .transform((e) => ({
     ...e,
     podcastUuid: e.podcastUuid ?? e.podcast_uuid ?? '',
@@ -105,14 +103,13 @@ export type Episode = z.output<typeof EpisodeSchema>;
 // --- Search Result ---
 
 export const SearchResultSchema = z
-  .object({
+  .looseObject({
     uuid: z.string(),
     title: z.string(),
     author: z.string().default(''),
     description: z.string().optional(),
     thumbnail_url: z.string().optional(),
   })
-  .passthrough()
   .transform(({ thumbnail_url, ...rest }) => ({
     ...rest,
     thumbnailUrl: thumbnail_url,
@@ -126,7 +123,7 @@ export type SearchResult = z.output<typeof SearchResultSchema>;
 const numOrStr = z.union([z.number(), z.string().transform((s) => parseFloat(s) || 0)]).default(0);
 
 export const ListeningStatsSchema = z
-  .object({
+  .looseObject({
     // camelCase (real API)
     timeSilenceRemoval: numOrStr,
     timeListened: numOrStr,
@@ -147,7 +144,6 @@ export const ListeningStatsSchema = z
     total_episodes: numOrStr,
     started_at: z.string().optional(),
   })
-  .passthrough()
   .transform((s) => ({
     ...s,
     timeSilenceRemoval: s.timeSilenceRemoval || s.time_silence_removal || 0,
