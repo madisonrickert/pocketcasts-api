@@ -10,7 +10,7 @@ Unofficial TypeScript client for the Pocket Casts API.
 
 ## Requirements
 
-- Node.js 18 or later
+- Node.js 20 or later
 
 ## Installation
 

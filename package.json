@@ -1,6 +1,6 @@
 {
   "name": "pocketcasts-api",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Unofficial TypeScript client for the Pocket Casts API",
   "type": "module",
   "main": "./dist/index.js",
@@ -17,7 +17,7 @@
   ],
   "sideEffects": false,
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "build": "tsc",
